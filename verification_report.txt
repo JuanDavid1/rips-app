@@ -1,0 +1,14 @@
+Verifying file: C:\laragon\www\word\data\ANEXO 2 RED SALUD CASANARE E.S.E. NORMALIZADO.xlsx
+Sheets found: ['Hoja1', 'CONSULTA EXTERNA MEDICA', 'HOSPITALIZACION', 'ODONTOLOGIA', 'URGENCIAS', 'RAYOS X', 'LABORATORIO', 'TRASLADO']
+
+Checking HOSPITALIZACION...
+  [PASS] All 47 standard columns found.
+  [PASS] Column order matches standard (first 5 checked).
+
+Checking ODONTOLOGIA...
+  [PASS] All 47 standard columns found.
+  [PASS] Column order matches standard (first 5 checked).
+
+Checking TRASLADO...
+  [PASS] All 47 standard columns found.
+  [PASS] Column order matches standard (first 5 checked).

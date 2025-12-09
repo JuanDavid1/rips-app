@@ -1,0 +1,7 @@
+flask
+pandas
+sqlalchemy
+mysql-connector-python
+openpyxl
+google-generativeai
+sqlalchemy

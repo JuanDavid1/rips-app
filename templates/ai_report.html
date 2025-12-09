@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIPS IA - Reportes Inteligentes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(14, 165, 233, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .header-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .header-link:hover {
+            transform: translateY(-2px);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 1.5rem;
+        }
+
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .prompt-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+        }
+
+        .prompt-input:focus {
+            border-color: var(--primary);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .chat-messages {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1rem;
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            max-width: 90%;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            align-self: flex-end;
+        }
+
+        .message.assistant {
+            background: var(--bg-input);
+            align-self: flex-start;
+        }
+
+        .message-content {
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .results-panel {
+            display: none;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1rem;
+        }
+
+        .results-panel.visible {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-input);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .download-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary), #0284c7);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .example-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .example-item {
+            background: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 0.6rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .example-item:hover {
+            border-color: var(--primary);
+        }
+
+        .service-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .service-tag {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.6rem;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .service-tag:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .btn-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .interpreted-params {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 0.6rem;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.2rem 0;
+        }
+
+        .param-label {
+            color: var(--text-secondary);
+        }
+
+        .param-value {
+            color: var(--primary-light);
+            font-weight: 500;
+        }
+
+        .preview-table {
+            width: 100%;
+            margin-top: 0.75rem;
+            overflow-x: auto;
+        }
+
+        .preview-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .preview-table th,
+        .preview-table td {
+            padding: 0.4rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-table th {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏥 RIPS AI</h1>
+            <p>Genera reportes de RIPS con lenguaje natural</p>
+            <a href="/fill-nota-tecnica" class="header-link">📊 Llenar Nota Técnica</a>
+        </header>
+        <div class="main-grid">
+            <div class="main-panel">
+                <div class="input-area">
+                    <textarea class="prompt-input" id="promptInput" placeholder="Escribe tu solicitud aquí..."
+                        rows="2"></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendPrompt()">Generar →</button>
+                </div>
+                <div class="results-panel" id="resultsPanel">
+                    <div class="stats-grid" id="statsGrid"></div>
+                    <button class="download-btn" id="downloadBtn" onclick="downloadReport()">📥 Descargar Excel</button>
+                    <div class="interpreted-params" id="interpretedParams"></div>
+                    <div class="preview-table" id="previewTable"></div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message assistant">
+                        <div class="message-content">¡Hola! Soy tu asistente de reportes RIPS. Puedes preguntarme:<br>
+                            • "¿Cuál es la IPS asignada del paciente 123456?"<br>
+                            • "Atenciones del hospital Yopal subsidiado y contributivo"<br>
+                            • "Código CUPS 890250"</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-title"><span>📋</span> Tipos de Servicio</div>
+                    <div class="service-types">
+                        <span class="service-tag" onclick="insertService('urgencias')">Urgencias</span>
+                        <span class="service-tag" onclick="insertService('hospitalizacion')">Hospitalización</span>
+                        <span class="service-tag" onclick="insertService('consulta externa')">Consulta Externa</span>
+                        <span class="service-tag" onclick="insertService('procedimientos')">Procedimientos</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span>💡</span> Ejemplos</div>
+                    <div class="example-list" id="exampleList"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span>ℹ️</span> Tips</div>
+                    <ul style="color: var(--text-secondary); font-size: 0.8rem; padding-left: 1rem; line-height: 1.5;">
+                        <li>"Estadísticas de facturas"</li>
+                        <li>"Glosas del hospital Yopal"</li>
+                        <li>"Código CUPS 890101"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadExamples);
+
+        async function loadExamples() {
+            try {
+                var response = await fetch('/api/examples');
+                var data = await response.json();
+                if (data.success) {
+                    document.getElementById('exampleList').innerHTML = data.examples.slice(0, 3).map(function (ex) {
+                        return '<div class="example-item" onclick="useExample(\'' + ex.prompt.replace(/'/g, "\\'") + '\')"><div style="color: var(--text-primary);">"' + ex.prompt + '"</div></div>';
+                    }).join('');
+                }
+            } catch (e) { console.error('Error:', e); }
+        }
+
+        function useExample(prompt) { document.getElementById('promptInput').value = prompt; document.getElementById('promptInput').focus(); }
+        function insertService(service) { document.getElementById('promptInput').value = 'Reporte de ' + service + ' '; document.getElementById('promptInput').focus(); }
+
+        function addMessage(content, type) {
+            type = type || 'assistant';
+            var container = document.getElementById('chatMessages');
+            var message = document.createElement('div');
+            message.className = 'message ' + type;
+            message.innerHTML = '<div class="message-content">' + content + '</div>';
+            container.appendChild(message);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showLoading() { addMessage('<div class="loading"><div class="spinner"></div>Procesando...</div>', 'assistant'); }
+
+        function removeLoading() {
+            var messages = document.querySelectorAll('.message.assistant');
+            var lastMessage = messages[messages.length - 1];
+            if (lastMessage && lastMessage.querySelector('.loading')) lastMessage.remove();
+        }
+
+        async function sendPrompt() {
+            var input = document.getElementById('promptInput');
+            var prompt = input.value.trim();
+            if (!prompt) return;
+            addMessage(prompt, 'user');
+            input.value = '';
+            document.getElementById('sendBtn').disabled = true;
+            showLoading();
+            try {
+                var response = await fetch('/api/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                var data = await response.json();
+                removeLoading();
+                if (data.success) {
+                    if (data.type === 'patient_info') showPatientInfo(data);
+                    else if (data.type === 'cups_info') showCupsInfo(data);
+                    else if (data.type === 'cups_search') showCupsSearch(data);
+                    else if (data.type === 'invoice_stats') showInvoiceStats(data);
+                    else if (data.type === 'glosa_stats') showGlosaStats(data);
+                    else if (data.type === 'rips_facturas_stats') showRipsFacturasStats(data);
+                    else if (data.type === 'atenciones_stats') showAtencionesStats(data);
+                    else if (data.type === 'atenciones_compare') showAtencionesCompare(data);
+                    else if (data.type === 'invoice_info') showInvoiceInfo(data);
+                    else {
+                        addMessage('✅ <b>' + data.record_count.toLocaleString() + '</b> registros encontrados', 'assistant');
+                        showResults(data);
+                    }
+                } else {
+                    addMessage('❌ ' + data.error, 'error');
+                }
+            } catch (e) {
+                removeLoading();
+                addMessage('❌ Error: ' + e.message, 'error');
+            }
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        function showPatientInfo(data) {
+            var info = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary);">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">👤 ' + info.paciente + '</div>' +
+                '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.85rem;">' +
+                '<div><span style="color: var(--text-secondary);">Identificación:</span> ' + info.identificacion + '</div>' +
+                '<div><span style="color: var(--text-secondary);">Régimen:</span> ' + (info.regimen || 'N/A') + '</div>' +
+                '</div>' +
+                '<div style="margin-top: 1rem; padding: 0.75rem; background: rgba(99, 102, 241, 0.1); border-radius: 8px;">' +
+                '<div style="font-weight: 600; color: var(--primary-light); margin-bottom: 0.5rem;">🏥 IPS Asignada</div>' +
+                '<div style="font-size: 1rem;"><b>' + (info.ips_nombre || 'No registrada') + '</b></div>' +
+                '</div></div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showCupsInfo(data) {
+            var info = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--secondary);">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">📋 Código CUPS: ' + info.codigo + '</div>' +
+                '<div style="font-size: 0.95rem; color: var(--text-primary);">' + info.descripcion + '</div></div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showCupsSearch(data) {
+            var info = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--secondary);">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">🔍 Resultados para: "' + info.busqueda + '"</div>';
+            if (info.resultados && info.resultados.length > 0) {
+                info.resultados.forEach(function (r) {
+                    html += '<div style="background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 6px; margin-bottom: 0.5rem;">' +
+                        '<div style="font-weight: 600; color: var(--primary-light);">' + r.codigo + '</div>' +
+                        '<div style="font-size: 0.85rem;">' + r.descripcion + '</div></div>';
+                });
+            }
+            html += '</div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showAtencionesStats(data) {
+            var info = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid #8b5cf6;">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">📊 Atenciones: ' + info.prestador + '</div>' +
+                '<div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Código: ' + info.codigo_prestador +
+                (info.regimen_filtro ? ' | Régimen: ' + info.regimen_filtro.toUpperCase() : '') + '</div>' +
+                '<div style="background: rgba(139,92,246,0.1); padding: 0.5rem; border-radius: 8px; margin-bottom: 0.75rem; text-align: center;">' +
+                '<div style="font-size: 1.5rem; font-weight: 700; color: #8b5cf6;">' + Number(info.total_atenciones || 0).toLocaleString() + '</div>' +
+                '<div style="font-size: 0.75rem; color: var(--text-secondary);">Total Atenciones</div></div>';
+            if (info.resultados && info.resultados.length > 0) {
+                html += '<div style="font-weight: 600; margin-bottom: 0.5rem;">Por CUPS:</div>';
+                info.resultados.forEach(function (r) {
+                    html += '<div style="background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 6px; margin-bottom: 0.5rem;">' +
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span style="font-weight: 600; color: var(--primary-light);">' + r.codigo + '</span>' +
+                        '<span style="color: #8b5cf6; font-weight: 600;">' + r.atenciones.toLocaleString() + '</span></div>' +
+                        '<div style="font-size: 0.8rem;">' + r.descripcion + '</div>' +
+                        '<div style="font-size: 0.75rem; color: var(--text-secondary);">' + r.pacientes.toLocaleString() + ' pacientes | $' + Number(r.valor || 0).toLocaleString() + '</div></div>';
+                });
+            }
+            html += '</div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showAtencionesCompare(data) {
+            var info = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid #f59e0b;">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">📊 Comparación por Régimen: ' + info.prestador + '</div>' +
+                '<div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Código: ' + info.codigo_prestador + '</div>' +
+                '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">';
+            var regimenes = Object.keys(info.por_regimen || {});
+            regimenes.forEach(function (reg) {
+                var datos = info.por_regimen[reg];
+                var color = reg === 'SUBSIDIADO' ? '#10b981' : '#6366f1';
+                html += '<div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 8px; text-align: center;">' +
+                    '<div style="font-weight: 700; color: ' + color + '; margin-bottom: 0.5rem;">' + reg + '</div>' +
+                    '<div style="font-size: 1.3rem; font-weight: 700;">' + Number(datos.total || 0).toLocaleString() + '</div>' +
+                    '<div style="font-size: 0.7rem; color: var(--text-secondary);">atenciones</div>' +
+                    '<div style="font-size: 0.85rem; margin-top: 0.25rem;">' + Number(datos.pacientes || 0).toLocaleString() + ' pacientes</div>' +
+                    '<div style="font-size: 0.85rem; color: var(--text-secondary);">$' + Number(datos.valor || 0).toLocaleString() + '</div>' +
+                    '</div>';
+            });
+            html += '</div>';
+            if (info.cups_filtro && info.cups_filtro.length > 0) {
+                html += '<div style="font-size: 0.8rem; color: var(--text-secondary);">CUPS filtrado: ' + info.cups_filtro.join(', ') + '</div>';
+            }
+            html += '</div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showInvoiceStats(data) {
+            var info = data.data;
+            var r = info.resumen;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--secondary);">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">📄 Estadísticas de Facturas</div>' +
+                '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">' +
+                '<div><span style="color: var(--text-secondary);">Total Facturas:</span> <b>' + Number(r.total_facturas || 0).toLocaleString() + '</b></div>' +
+                '<div><span style="color: var(--text-secondary);">Valor Total:</span> <b style="color: #10b981;">$' + Number(r.valor_total || 0).toLocaleString() + '</b></div></div></div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showGlosaStats(data) {
+            var info = data.data;
+            var r = info.resumen;
+            var title = info.prestador_filtro ? '⚠️ Glosas de ' + info.prestador_filtro.toUpperCase() : '⚠️ Resumen de Glosas';
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid #ef4444;">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">' + title + '</div>' +
+                '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 1rem;">' +
+                '<div><span style="color: var(--text-secondary);">Facturas con glosa:</span> <b>' + Number(r.facturas_con_glosa || 0).toLocaleString() + '</b></div>' +
+                '<div><span style="color: var(--text-secondary);">Total glosas:</span> <b style="color: #ef4444;">$' + Number(r.total_glosas || 0).toLocaleString() + '</b></div></div></div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showRipsFacturasStats(data) {
+            var info = data.data;
+            var r = info.resumen;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid #10b981;">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">📄 Facturas RIPS: ' + info.prestador + '</div>' +
+                '<div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Código: ' + info.codigo + '</div>' +
+                '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">' +
+                '<div><span style="color: var(--text-secondary);">Total Facturas:</span> <b style="color: #10b981;">' + Number(r.total_facturas || 0).toLocaleString() + '</b></div>' +
+                '<div><span style="color: var(--text-secondary);">Valor Total:</span> <b style="color: #6366f1;">$' + Number(r.valor_total || 0).toLocaleString() + '</b></div></div></div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showInvoiceInfo(data) {
+            var facturas = data.data;
+            var html = '<div style="background: var(--bg-input); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary);">' +
+                '<div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem;">🧾 ' + facturas.length + ' Factura(s) Encontrada(s)</div>';
+            facturas.forEach(function (f) {
+                html += '<div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem;">' +
+                    '<div style="font-weight: 600;">' + (f.factura || f.numero_radicacion) + '</div>' +
+                    '<div style="font-size: 0.85rem; margin-top: 0.5rem;">' +
+                    '<span style="color: var(--text-secondary);">Valor:</span> $' + Number(f.valor_factura || 0).toLocaleString() + '</div></div>';
+            });
+            html += '</div>';
+            addMessage(html, 'assistant');
+        }
+
+        function showResults(data) {
+            document.getElementById('resultsPanel').classList.add('visible');
+            var statsHtml = '<div class="stat-item"><div class="stat-value">' + data.record_count.toLocaleString() + '</div><div class="stat-label">Registros</div></div>';
+            if (data.stats.pacientes_unicos) statsHtml += '<div class="stat-item"><div class="stat-value">' + data.stats.pacientes_unicos + '</div><div class="stat-label">Pacientes</div></div>';
+            document.getElementById('statsGrid').innerHTML = statsHtml;
+            var params = data.interpreted_as;
+            var paramsHtml = '<div class="param-row"><span class="param-label">Tipo:</span><span class="param-value">' + params.service_type + '</span></div>';
+            document.getElementById('interpretedParams').innerHTML = paramsHtml;
+        }
+
+        async function downloadReport() {
+            var btn = document.getElementById('downloadBtn');
+            var originalText = btn.innerHTML;
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="btn-spinner"></span> Generando...';
+                var response = await fetch('/api/download');
+                if (!response.ok) {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    addMessage('❌ Error al descargar', 'error');
+                    return;
+                }
+                var blob = await response.blob();
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'reporte_rips.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                addMessage('📥 Archivo descargado', 'assistant');
+                btn.innerHTML = '✅ Descargado!';
+                setTimeout(function () { btn.innerHTML = originalText; btn.disabled = false; }, 2500);
+            } catch (e) {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                addMessage('❌ Error: ' + e.message, 'error');
+            }
+        }
+
+        document.getElementById('promptInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendPrompt();
+            }
+        });
+    </script>
+</body>
+
+</html>

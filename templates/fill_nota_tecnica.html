@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIPS IA - Llenar Nota Técnica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(14, 165, 233, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-light);
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        .select-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .selected-file {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .selected-file.visible {
+            display: block;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.visible {
+            display: block;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .back-link:hover {
+            color: var(--primary-light);
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .info-box li {
+            margin-left: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 class="title">📊 Llenar Nota Técnica</h1>
+            <p class="subtitle">Sube tu archivo Excel y selecciona el prestador</p>
+
+            <div class="info-box">
+                <strong>Este proceso:</strong>
+                <ul>
+                    <li>Lee códigos CUPS de columna B (filas 15-283)</li>
+                    <li>Cuenta atenciones del prestador seleccionado</li>
+                    <li>Busca en <b>consultas</b> y <b>procedimientos</b></li>
+                    <li>Hoja 1 → SUBSIDIADOS | Hoja 2 → CONTRIBUTIVOS</li>
+                    <li>Escribe el nombre del prestador en celda B6</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Selecciona el Prestador:</label>
+                <div class="select-wrapper">
+                    <select class="select-input" id="prestadorSelect">
+                        <option value="">Cargando prestadores...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Archivo Excel:</label>
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Arrastra tu archivo aquí</div>
+                    <div class="upload-hint">o haz clic para seleccionar</div>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls"
+                    onchange="handleFileSelect(this)">
+                <div class="selected-file" id="selectedFile">
+                    <span class="file-name" id="fileName"></span>
+                </div>
+            </div>
+
+            <button class="btn" id="processBtn" onclick="processFile()" disabled>
+                Procesar y Descargar
+            </button>
+
+            <div class="status" id="status"></div>
+            <a href="/" class="back-link">← Volver a RIPS AI</a>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        document.addEventListener('DOMContentLoaded', loadPrestadores);
+
+        async function loadPrestadores() {
+            const select = document.getElementById('prestadorSelect');
+            try {
+                const response = await fetch('/api/prestadores');
+                const data = await response.json();
+                if (data.success) {
+                    select.innerHTML = '<option value="">-- Selecciona un prestador --</option>';
+                    data.prestadores.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.codigo;
+                        opt.textContent = p.nombre + ' (' + p.codigo + ')';
+                        opt.dataset.nombre = p.nombre;
+                        select.appendChild(opt);
+                    });
+                    const yopal = data.prestadores.find(p => p.nombre.includes('YOPAL'));
+                    if (yopal) select.value = yopal.codigo;
+                } else {
+                    select.innerHTML = '<option value="">Error cargando prestadores</option>';
+                }
+            } catch (e) {
+                select.innerHTML = '<option value="">Error: ' + e.message + '</option>';
+            }
+            updateButtonState();
+        }
+
+        const uploadZone = document.getElementById('uploadZone');
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragover'); });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+
+        function handleFileSelect(input) { if (input.files.length > 0) handleFile(input.files[0]); }
+
+        function handleFile(file) {
+            if (!file.name.match(/\.xlsx?$/i)) {
+                showStatus('Por favor selecciona un archivo Excel (.xlsx o .xls)', 'error');
+                return;
+            }
+            selectedFile = file;
+            document.getElementById('fileName').textContent = '✅ ' + file.name;
+            document.getElementById('selectedFile').classList.add('visible');
+            updateButtonState();
+            hideStatus();
+        }
+
+        function updateButtonState() {
+            const prestador = document.getElementById('prestadorSelect').value;
+            document.getElementById('processBtn').disabled = !selectedFile || !prestador;
+        }
+
+        document.getElementById('prestadorSelect').addEventListener('change', updateButtonState);
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status visible ' + type;
+        }
+
+        function hideStatus() { document.getElementById('status').className = 'status'; }
+
+        async function processFile() {
+            if (!selectedFile) return;
+
+            const btn = document.getElementById('processBtn');
+            const select = document.getElementById('prestadorSelect');
+            const prestadorCodigo = select.value;
+            const selectedOption = select.options[select.selectedIndex];
+            const prestadorNombre = selectedOption.dataset.nombre || selectedOption.textContent.split(' (')[0];
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span> Procesando...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('prestador_codigo', prestadorCodigo);
+                formData.append('prestador_nombre', prestadorNombre);
+
+                const response = await fetch('/api/fill-nota-tecnica', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Error al procesar');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'NOTA_TECNICA_LLENADA.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showStatus('✅ ¡Archivo procesado y descargado exitosamente!', 'success');
+                btn.innerHTML = '✅ ¡Descargado!';
+                setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 3000);
+
+            } catch (e) {
+                showStatus('❌ ' + e.message, 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
